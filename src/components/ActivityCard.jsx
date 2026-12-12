@@ -1,6 +1,6 @@
 import { formatCost, formatDuration } from "../utils/helpers.js";
 
-export default function ActivityCard({ activity }) {
+export default function ActivityCard({ activity, onOpen, onDelete }) {
   return (
     <li className="relative">
       <span
@@ -8,7 +8,26 @@ export default function ActivityCard({ activity }) {
         className="absolute -left-[27px] top-5 h-3 w-3 rounded-full bg-accent ring-4 ring-card"
       />
       <article className="rounded-xl border border-line bg-surface p-3">
-        <h3 className="font-semibold">{activity.title}</h3>
+        <div className="flex items-start justify-between gap-2">
+          <h3 className="font-semibold">
+            <button
+              type="button"
+              onClick={() => onOpen(activity)}
+              aria-label={`View details for ${activity.title}`}
+              className="rounded text-left underline-offset-2 hover:text-accent hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              {activity.title}
+            </button>
+          </h3>
+          <button
+            type="button"
+            onClick={() => onDelete(activity)}
+            aria-label={`Delete ${activity.title}`}
+            className="rounded px-1 text-sm text-ink/75 underline underline-offset-2 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+          >
+            Delete
+          </button>
+        </div>
         <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-ink/75">
           <span>{formatDuration(activity.duration)}</span>
           <span>{formatCost(activity.cost)}</span>

@@ -9,7 +9,8 @@ import ActivityDetailModal from "./ActivityDetailModal.jsx";
 export default function ItineraryBoard() {
   const { state, dispatch } = useTrip();
   const [dayToArchive, setDayToArchive] = useState(null);
-  const [dayForNewActivity, setDayForNewActivity] = useState(null);
+  const [activityDialog, setActivityDialog] = useState(null);
+  const [activityToDelete, setActivityToDelete] = useState(null);
   const visibleDays = state.days.filter((day) => !day.archived);
 
   const renameDay = (id, title) => {
@@ -27,16 +28,42 @@ export default function ItineraryBoard() {
     setDayToArchive(null);
   };
 
-  const saveNewActivity = (values) => {
+  const openNewActivity = (day) => {
+    setActivityDialog({ day, activity: null });
+  };
+
+  const openActivity = (activity) => {
+    const day = state.days.find((item) => item.id === activity.dayId);
+    setActivityDialog({ day, activity });
+  };
+
+  const saveActivity = (values) => {
+    const { day, activity } = activityDialog;
+    const now = new Date().toISOString();
+    if (activity) {
+      dispatch({
+        type: ACTIONS.UPDATE_ACTIVITY,
+        payload: { dayId: day.id, id: activity.id, changes: values, now },
+      });
+    } else {
+      dispatch({
+        type: ACTIONS.ADD_ACTIVITY,
+        payload: {
+          dayId: day.id,
+          activity: { id: uuid(), dayId: day.id, ...values },
+          now,
+        },
+      });
+    }
+    setActivityDialog(null);
+  };
+
+  const confirmDelete = () => {
     dispatch({
-      type: ACTIONS.ADD_ACTIVITY,
-      payload: {
-        dayId: dayForNewActivity.id,
-        activity: { id: uuid(), dayId: dayForNewActivity.id, ...values },
-        now: new Date().toISOString(),
-      },
+      type: ACTIONS.DELETE_ACTIVITY,
+      payload: { dayId: activityToDelete.dayId, id: activityToDelete.id },
     });
-    setDayForNewActivity(null);
+    setActivityToDelete(null);
   };
 
   if (visibleDays.length === 0) {
@@ -61,7 +88,9 @@ export default function ItineraryBoard() {
             day={day}
             onRename={renameDay}
             onArchive={setDayToArchive}
-            onAddActivity={setDayForNewActivity}
+            onAddActivity={openNewActivity}
+            onOpenActivity={openActivity}
+            onDeleteActivity={setActivityToDelete}
           />
         ))}
       </div>
@@ -74,11 +103,21 @@ export default function ItineraryBoard() {
           onCancel={() => setDayToArchive(null)}
         />
       )}
-      {dayForNewActivity && (
+      {activityToDelete && (
+        <ConfirmDialog
+          title="Delete this activity?"
+          message={`"${activityToDelete.title}" will be removed from your plan.`}
+          confirmLabel="Delete"
+          onConfirm={confirmDelete}
+          onCancel={() => setActivityToDelete(null)}
+        />
+      )}
+      {activityDialog && (
         <ActivityDetailModal
-          dayTitle={dayForNewActivity.title}
-          onSave={saveNewActivity}
-          onClose={() => setDayForNewActivity(null)}
+          dayTitle={activityDialog.day.title}
+          activity={activityDialog.activity}
+          onSave={saveActivity}
+          onClose={() => setActivityDialog(null)}
         />
       )}
     </>

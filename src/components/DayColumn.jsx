@@ -1,7 +1,14 @@
 import InlineEditor from "./InlineEditor.jsx";
 import ActivityCard from "./ActivityCard.jsx";
 
-export default function DayColumn({ day, onRename, onArchive, onAddActivity }) {
+export default function DayColumn({
+  day,
+  onRename,
+  onArchive,
+  onAddActivity,
+  onOpenActivity,
+  onDeleteActivity,
+}) {
   const count = day.activities.length;
 
   return (
@@ -37,7 +44,12 @@ export default function DayColumn({ day, onRename, onArchive, onAddActivity }) {
       ) : (
         <ol className="mt-5 space-y-3 border-l-2 border-line pl-5">
           {day.activities.map((activity) => (
-            <ActivityCard key={activity.id} activity={activity} />
+            <ActivityCard
+              key={activity.id}
+              activity={activity}
+              onOpen={onOpenActivity}
+              onDelete={onDeleteActivity}
+            />
           ))}
         </ol>
       )}

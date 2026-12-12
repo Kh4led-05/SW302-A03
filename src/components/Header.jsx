@@ -6,9 +6,7 @@ export default function Header({ title, dayCount, activityCount, onAddDay }) {
           <h1 className="font-display text-4xl font-semibold sm:text-5xl">
             {title}
           </h1>
-          <p className="mt-2 text-surface/80">
-            Dive, hike and unwind in Dahab
-          </p>
+          <p className="mt-2 text-surface/80">Dive, hike and unwind in Dahab</p>
           <dl className="mt-4 flex flex-wrap gap-2 text-sm">
             <div className="rounded-full bg-surface/15 px-3 py-1">
               <dt className="inline">Days </dt>

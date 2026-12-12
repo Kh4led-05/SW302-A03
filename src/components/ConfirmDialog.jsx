@@ -54,9 +54,12 @@ export default function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={messageId}
-        className="w-full max-w-sm rounded-lg border border-accent bg-surface p-6"
+        className="w-full max-w-sm rounded-2xl border border-line bg-card p-6 shadow-xl"
       >
-        <h2 id={titleId} className="text-lg font-semibold text-accent">
+        <h2
+          id={titleId}
+          className="font-display text-2xl font-semibold text-accent"
+        >
           {title}
         </h2>
         <p id={messageId} className="mt-2 text-sm">
@@ -67,14 +70,14 @@ export default function ConfirmDialog({
             ref={cancelButtonRef}
             type="button"
             onClick={onCancel}
-            className="rounded border border-accent px-4 py-2 text-sm font-medium text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="rounded-lg border border-accent px-4 py-2 text-sm font-medium text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             Cancel
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="rounded bg-accent px-4 py-2 text-sm font-medium text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+            className="rounded-lg bg-accent px-4 py-2 text-sm font-medium text-surface focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card"
           >
             {confirmLabel}
           </button>
