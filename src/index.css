@@ -1,0 +1,23 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-surface: #f5efe6;
+  --color-primary: #f5efe6;
+  --color-accent: #800020;
+  --color-ink: #2b1a1a;
+}
+
+.dark {
+  --color-surface: #3b0a18;
+  --color-primary: #3b0a18;
+  --color-accent: #e8dcc8;
+  --color-ink: #f5efe6;
+}
+
+body {
+  margin: 0;
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
