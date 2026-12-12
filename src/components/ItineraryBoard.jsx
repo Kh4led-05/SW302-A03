@@ -6,7 +6,13 @@ import DayColumn from "./DayColumn.jsx";
 import ConfirmDialog from "./ConfirmDialog.jsx";
 import ActivityDetailModal from "./ActivityDetailModal.jsx";
 
-export default function ItineraryBoard({ currency }) {
+export default function ItineraryBoard({
+  currency,
+  filters,
+  filtersActive,
+  matchCount,
+  onClearFilters,
+}) {
   const { state, dispatch } = useTrip();
   const [dayToArchive, setDayToArchive] = useState(null);
   const [activityDialog, setActivityDialog] = useState(null);
@@ -81,12 +87,27 @@ export default function ItineraryBoard({ currency }) {
 
   return (
     <>
+      {filtersActive && matchCount === 0 && (
+        <div className="mx-auto max-w-7xl px-6 pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-line bg-card p-4">
+            <p>No activities match your search or categories.</p>
+            <button
+              type="button"
+              onClick={onClearFilters}
+              className="rounded-lg border border-accent px-3 py-1 text-sm font-medium text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              Clear filters
+            </button>
+          </div>
+        </div>
+      )}
       <div className="mx-auto flex max-w-7xl snap-x items-start gap-5 overflow-x-auto px-6 pb-10 pt-6">
         {visibleDays.map((day) => (
           <DayColumn
             key={day.id}
             day={day}
             currency={currency}
+            filters={filters}
             onRename={renameDay}
             onArchive={setDayToArchive}
             onAddActivity={openNewActivity}

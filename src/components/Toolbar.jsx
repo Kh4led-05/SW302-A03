@@ -1,5 +1,10 @@
 import { useEffect, useId, useState } from "react";
-import { CURRENCIES, formatCost, getBudgetStatus } from "../utils/helpers.js";
+import {
+  CATEGORIES,
+  CURRENCIES,
+  formatCost,
+  getBudgetStatus,
+} from "../utils/helpers.js";
 
 const fieldClass =
   "rounded-lg border border-accent bg-surface px-2 py-1 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent";
@@ -9,9 +14,16 @@ export default function Toolbar({
   budget,
   currency,
   theme,
+  filters,
+  filtersActive,
+  matchCount,
+  activityCount,
   onBudgetChange,
   onCurrencyChange,
   onThemeToggle,
+  onQueryChange,
+  onTagToggle,
+  onClearFilters,
 }) {
   const [draft, setDraft] = useState(String(budget));
   const [error, setError] = useState("");
@@ -153,6 +165,62 @@ export default function Toolbar({
             className="mt-2 min-h-5 text-sm font-semibold text-accent"
           >
             {alertMessage}
+          </p>
+        </div>
+
+        <div className="mt-4 border-t border-line pt-4">
+          <div className="flex flex-wrap items-end gap-4">
+            <div>
+              <label
+                htmlFor={`${baseId}-search`}
+                className="block text-sm font-medium"
+              >
+                Search activities
+              </label>
+              <input
+                id={`${baseId}-search`}
+                type="search"
+                value={filters.query}
+                onChange={(event) => onQueryChange(event.target.value)}
+                className={`${fieldClass} w-64`}
+              />
+            </div>
+            <div role="group" aria-labelledby={`${baseId}-tags`}>
+              <p id={`${baseId}-tags`} className="text-sm font-medium">
+                Categories
+              </p>
+              <div className="mt-1 flex flex-wrap gap-2">
+                {CATEGORIES.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => onTagToggle(tag)}
+                    aria-pressed={filters.tags.includes(tag)}
+                    className={`rounded-full px-3 py-1 text-sm font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-card ${
+                      filters.tags.includes(tag)
+                        ? "bg-accent text-surface"
+                        : "border border-accent text-accent"
+                    }`}
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {filtersActive && (
+              <button
+                type="button"
+                onClick={onClearFilters}
+                className="rounded px-1 text-sm underline underline-offset-2 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+          <p aria-live="polite" className="mt-2 min-h-5 text-sm">
+            {filtersActive
+              ? `Showing ${matchCount} of ${activityCount} activities`
+              : ""}
           </p>
         </div>
       </section>

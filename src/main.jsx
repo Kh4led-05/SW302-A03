@@ -5,11 +5,14 @@ import "@fontsource-variable/figtree";
 import "./index.css";
 import App from "./App.jsx";
 import { TripProvider } from "./context/TripProvider.jsx";
+import ErrorBoundary from "./components/ErrorBoundary.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <TripProvider>
-      <App />
-    </TripProvider>
+    <ErrorBoundary>
+      <TripProvider>
+        <App />
+      </TripProvider>
+    </ErrorBoundary>
   </StrictMode>,
 );

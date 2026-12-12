@@ -25,6 +25,15 @@ export function saveTrip(trip) {
   }
 }
 
+export function clearTrip() {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function loadPreferences() {
   try {
     const raw = localStorage.getItem(PREFERENCES_KEY);

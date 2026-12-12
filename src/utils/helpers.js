@@ -46,3 +46,31 @@ export function getBudgetStatus(spent, budget) {
   if (percent >= 80) return { level: "warning", percent };
   return { level: "ok", percent };
 }
+
+export function filterActivities(activities, { query, tags }) {
+  const needle = query.trim().toLowerCase();
+  return activities.filter((activity) => {
+    const matchesQuery =
+      !needle ||
+      activity.title.toLowerCase().includes(needle) ||
+      activity.notes.toLowerCase().includes(needle);
+    const matchesTags =
+      tags.length === 0 || activity.tags.some((tag) => tags.includes(tag));
+    return matchesQuery && matchesTags;
+  });
+}
+
+export function readFilters(search) {
+  const params = new URLSearchParams(search);
+  const knownTags = params
+    .getAll("tag")
+    .filter((tag) => CATEGORIES.includes(tag));
+  return { query: params.get("q") ?? "", tags: [...new Set(knownTags)] };
+}
+
+export function buildQueryString({ query, tags }) {
+  const params = new URLSearchParams();
+  if (query.trim()) params.set("q", query.trim());
+  tags.forEach((tag) => params.append("tag", tag));
+  return params.toString();
+}

@@ -3,6 +3,7 @@ import InlineEditor from "./InlineEditor.jsx";
 import ActivityCard from "./ActivityCard.jsx";
 import {
   OVERPACKED_MINUTES,
+  filterActivities,
   formatCost,
   formatDuration,
   getTotals,
@@ -11,6 +12,7 @@ import {
 export default function DayColumn({
   day,
   currency,
+  filters,
   onRename,
   onArchive,
   onAddActivity,
@@ -19,7 +21,17 @@ export default function DayColumn({
 }) {
   const count = day.activities.length;
   const totals = useMemo(() => getTotals(day.activities), [day.activities]);
+  const shownActivities = useMemo(
+    () => filterActivities(day.activities, filters),
+    [day.activities, filters],
+  );
+  const shownCount = shownActivities.length;
   const overpacked = totals.minutes > OVERPACKED_MINUTES;
+  const noun = count === 1 ? "activity" : "activities";
+  const countText =
+    shownCount === count
+      ? `${count} ${noun}`
+      : `${shownCount} of ${count} ${noun}`;
 
   return (
     <section
@@ -34,9 +46,7 @@ export default function DayColumn({
         onSave={(title) => onRename(day.id, title)}
       />
       <div className="mt-1 flex items-center justify-between text-sm text-ink/75">
-        <p>
-          {count} {count === 1 ? "activity" : "activities"}
-        </p>
+        <p>{countText}</p>
         <button
           type="button"
           onClick={() => onArchive(day)}
@@ -78,13 +88,19 @@ export default function DayColumn({
         )}
       </div>
 
-      {count === 0 ? (
+      {count === 0 && (
         <p className="mt-4 rounded-xl border border-dashed border-line p-4 text-center text-sm text-ink/75">
           Nothing planned yet. Add the first activity.
         </p>
-      ) : (
+      )}
+      {count > 0 && shownCount === 0 && (
+        <p className="mt-4 rounded-xl border border-dashed border-line p-4 text-center text-sm text-ink/75">
+          No activities in this day match your filters.
+        </p>
+      )}
+      {shownCount > 0 && (
         <ol className="mt-5 space-y-3 border-l-2 border-line pl-5">
-          {day.activities.map((activity) => (
+          {shownActivities.map((activity) => (
             <ActivityCard
               key={activity.id}
               activity={activity}
