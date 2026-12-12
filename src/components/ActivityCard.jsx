@@ -1,6 +1,6 @@
 import { formatCost, formatDuration } from "../utils/helpers.js";
 
-export default function ActivityCard({ activity, onOpen, onDelete }) {
+export default function ActivityCard({ activity, currency, onOpen, onDelete }) {
   return (
     <li className="relative">
       <span
@@ -30,7 +30,7 @@ export default function ActivityCard({ activity, onOpen, onDelete }) {
         </div>
         <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-ink/75">
           <span>{formatDuration(activity.duration)}</span>
-          <span>{formatCost(activity.cost)}</span>
+          <span>{formatCost(activity.cost, currency)}</span>
         </p>
         {activity.tags.length > 0 && (
           <ul className="mt-2 flex flex-wrap gap-1">

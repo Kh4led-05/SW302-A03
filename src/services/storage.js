@@ -1,4 +1,8 @@
+import { CURRENCIES } from "../utils/helpers.js";
+
 const STORAGE_KEY = "dahab-trip-v1";
+const PREFERENCES_KEY = "dahab-preferences-v1";
+const defaultPreferences = { theme: "light", currency: "L.E." };
 
 export async function loadTrip() {
   try {
@@ -15,6 +19,29 @@ export async function loadTrip() {
 export function saveTrip(trip) {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(trip));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadPreferences() {
+  try {
+    const raw = localStorage.getItem(PREFERENCES_KEY);
+    if (!raw) return defaultPreferences;
+    const parsed = JSON.parse(raw);
+    return {
+      theme: parsed.theme === "dark" ? "dark" : "light",
+      currency: CURRENCIES.includes(parsed.currency) ? parsed.currency : "L.E.",
+    };
+  } catch {
+    return defaultPreferences;
+  }
+}
+
+export function savePreferences(preferences) {
+  try {
+    localStorage.setItem(PREFERENCES_KEY, JSON.stringify(preferences));
     return true;
   } catch {
     return false;

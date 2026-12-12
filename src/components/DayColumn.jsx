@@ -1,8 +1,16 @@
+import { useMemo } from "react";
 import InlineEditor from "./InlineEditor.jsx";
 import ActivityCard from "./ActivityCard.jsx";
+import {
+  OVERPACKED_MINUTES,
+  formatCost,
+  formatDuration,
+  getTotals,
+} from "../utils/helpers.js";
 
 export default function DayColumn({
   day,
+  currency,
   onRename,
   onArchive,
   onAddActivity,
@@ -10,6 +18,8 @@ export default function DayColumn({
   onDeleteActivity,
 }) {
   const count = day.activities.length;
+  const totals = useMemo(() => getTotals(day.activities), [day.activities]);
+  const overpacked = totals.minutes > OVERPACKED_MINUTES;
 
   return (
     <section
@@ -37,6 +47,37 @@ export default function DayColumn({
         </button>
       </div>
 
+      <dl className="mt-3 grid grid-cols-2 gap-2 text-sm">
+        <div className="rounded-lg bg-surface px-3 py-2">
+          <dt className="text-ink/75">Time</dt>
+          <dd className="font-semibold">{formatDuration(totals.minutes)}</dd>
+        </div>
+        <div className="rounded-lg bg-surface px-3 py-2">
+          <dt className="text-ink/75">Cost</dt>
+          <dd className="font-semibold">{formatCost(totals.cost, currency)}</dd>
+        </div>
+      </dl>
+
+      <div aria-live="polite">
+        {overpacked && (
+          <p className="mt-3 flex items-center gap-2 rounded-lg bg-accent px-3 py-2 text-sm font-medium text-surface">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 20 20"
+              className="h-4 w-4 shrink-0 fill-current"
+            >
+              <path
+                fillRule="evenodd"
+                d="M10 2 1 18h18L10 2Zm-1 6h2v4H9V8Zm0 5h2v2H9v-2Z"
+              />
+            </svg>
+            Overpacked Day:{" "}
+            {formatDuration(totals.minutes - OVERPACKED_MINUTES)} over the 12 h
+            limit
+          </p>
+        )}
+      </div>
+
       {count === 0 ? (
         <p className="mt-4 rounded-xl border border-dashed border-line p-4 text-center text-sm text-ink/75">
           Nothing planned yet. Add the first activity.
@@ -47,6 +88,7 @@ export default function DayColumn({
             <ActivityCard
               key={activity.id}
               activity={activity}
+              currency={currency}
               onOpen={onOpenActivity}
               onDelete={onDeleteActivity}
             />

@@ -6,7 +6,7 @@ import DayColumn from "./DayColumn.jsx";
 import ConfirmDialog from "./ConfirmDialog.jsx";
 import ActivityDetailModal from "./ActivityDetailModal.jsx";
 
-export default function ItineraryBoard() {
+export default function ItineraryBoard({ currency }) {
   const { state, dispatch } = useTrip();
   const [dayToArchive, setDayToArchive] = useState(null);
   const [activityDialog, setActivityDialog] = useState(null);
@@ -81,11 +81,12 @@ export default function ItineraryBoard() {
 
   return (
     <>
-      <div className="mx-auto flex max-w-7xl snap-x items-start gap-5 overflow-x-auto px-6 pb-10 pt-2">
+      <div className="mx-auto flex max-w-7xl snap-x items-start gap-5 overflow-x-auto px-6 pb-10 pt-6">
         {visibleDays.map((day) => (
           <DayColumn
             key={day.id}
             day={day}
+            currency={currency}
             onRename={renameDay}
             onArchive={setDayToArchive}
             onAddActivity={openNewActivity}

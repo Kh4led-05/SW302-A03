@@ -1,4 +1,13 @@
-export default function Header({ title, dayCount, activityCount, onAddDay }) {
+import { formatCost } from "../utils/helpers.js";
+
+export default function Header({
+  title,
+  dayCount,
+  activityCount,
+  spent,
+  currency,
+  onAddDay,
+}) {
   return (
     <header className="bg-accent text-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-6 px-6 py-10">
@@ -15,6 +24,12 @@ export default function Header({ title, dayCount, activityCount, onAddDay }) {
             <div className="rounded-full bg-surface/15 px-3 py-1">
               <dt className="inline">Activities </dt>
               <dd className="inline font-semibold">{activityCount}</dd>
+            </div>
+            <div className="rounded-full bg-surface/15 px-3 py-1">
+              <dt className="inline">Spent </dt>
+              <dd className="inline font-semibold">
+                {formatCost(spent, currency)}
+              </dd>
             </div>
           </dl>
         </div>
