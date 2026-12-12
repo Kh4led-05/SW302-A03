@@ -22,12 +22,26 @@ export default function App() {
     return <p className="p-6">Loading trip...</p>;
   }
 
+  const visibleDays = state.days.filter((day) => !day.archived);
+  const activityCount = visibleDays.reduce(
+    (total, day) => total + day.activities.length,
+    0,
+  );
+
   return (
-    <>
-      <Header title={state.title} onAddDay={addDay} />
-      <main>
+    <div className="flex min-h-screen flex-col">
+      <Header
+        title={state.title}
+        dayCount={visibleDays.length}
+        activityCount={activityCount}
+        onAddDay={addDay}
+      />
+      <main className="flex-1">
         <ItineraryBoard />
       </main>
-    </>
+      <footer className="border-t border-line px-6 py-4 text-center text-sm text-ink/70">
+        SW302 Assignment 3, Smart Trip and Itinerary Planner
+      </footer>
+    </div>
   );
 }

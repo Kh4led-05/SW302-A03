@@ -98,7 +98,10 @@ export default function ActivityDetailModal({ dayTitle, onSave, onClose }) {
 
         <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-4">
           <div>
-            <label htmlFor={`${baseId}-title`} className="block text-sm font-medium">
+            <label
+              htmlFor={`${baseId}-title`}
+              className="block text-sm font-medium"
+            >
               Title
             </label>
             <input
@@ -107,18 +110,27 @@ export default function ActivityDetailModal({ dayTitle, onSave, onClose }) {
               value={form.title}
               onChange={setField("title")}
               aria-invalid={errors.title ? "true" : "false"}
-              aria-describedby={errors.title ? `${baseId}-title-error` : undefined}
+              aria-describedby={
+                errors.title ? `${baseId}-title-error` : undefined
+              }
               className={fieldClass}
             />
             {errors.title && (
-              <p id={`${baseId}-title-error`} role="alert" className={errorClass}>
+              <p
+                id={`${baseId}-title-error`}
+                role="alert"
+                className={errorClass}
+              >
                 {errors.title}
               </p>
             )}
           </div>
 
           <div>
-            <label htmlFor={`${baseId}-notes`} className="block text-sm font-medium">
+            <label
+              htmlFor={`${baseId}-notes`}
+              className="block text-sm font-medium"
+            >
               Notes
             </label>
             <textarea
@@ -127,11 +139,17 @@ export default function ActivityDetailModal({ dayTitle, onSave, onClose }) {
               value={form.notes}
               onChange={setField("notes")}
               aria-invalid={errors.notes ? "true" : "false"}
-              aria-describedby={errors.notes ? `${baseId}-notes-error` : undefined}
+              aria-describedby={
+                errors.notes ? `${baseId}-notes-error` : undefined
+              }
               className={fieldClass}
             />
             {errors.notes && (
-              <p id={`${baseId}-notes-error`} role="alert" className={errorClass}>
+              <p
+                id={`${baseId}-notes-error`}
+                role="alert"
+                className={errorClass}
+              >
                 {errors.notes}
               </p>
             )}
@@ -139,7 +157,10 @@ export default function ActivityDetailModal({ dayTitle, onSave, onClose }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label htmlFor={`${baseId}-duration`} className="block text-sm font-medium">
+              <label
+                htmlFor={`${baseId}-duration`}
+                className="block text-sm font-medium"
+              >
                 Duration (min)
               </label>
               <input
@@ -149,17 +170,26 @@ export default function ActivityDetailModal({ dayTitle, onSave, onClose }) {
                 value={form.duration}
                 onChange={setField("duration")}
                 aria-invalid={errors.duration ? "true" : "false"}
-                aria-describedby={errors.duration ? `${baseId}-duration-error` : undefined}
+                aria-describedby={
+                  errors.duration ? `${baseId}-duration-error` : undefined
+                }
                 className={fieldClass}
               />
               {errors.duration && (
-                <p id={`${baseId}-duration-error`} role="alert" className={errorClass}>
+                <p
+                  id={`${baseId}-duration-error`}
+                  role="alert"
+                  className={errorClass}
+                >
                   {errors.duration}
                 </p>
               )}
             </div>
             <div>
-              <label htmlFor={`${baseId}-cost`} className="block text-sm font-medium">
+              <label
+                htmlFor={`${baseId}-cost`}
+                className="block text-sm font-medium"
+              >
                 Cost (L.E.)
               </label>
               <input
@@ -170,11 +200,17 @@ export default function ActivityDetailModal({ dayTitle, onSave, onClose }) {
                 value={form.cost}
                 onChange={setField("cost")}
                 aria-invalid={errors.cost ? "true" : "false"}
-                aria-describedby={errors.cost ? `${baseId}-cost-error` : undefined}
+                aria-describedby={
+                  errors.cost ? `${baseId}-cost-error` : undefined
+                }
                 className={fieldClass}
               />
               {errors.cost && (
-                <p id={`${baseId}-cost-error`} role="alert" className={errorClass}>
+                <p
+                  id={`${baseId}-cost-error`}
+                  role="alert"
+                  className={errorClass}
+                >
                   {errors.cost}
                 </p>
               )}

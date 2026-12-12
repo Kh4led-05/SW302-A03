@@ -3,21 +3,23 @@
 @tailwind utilities;
 
 :root {
-  --color-surface: #f5efe6;
-  --color-primary: #f5efe6;
-  --color-accent: #800020;
-  --color-ink: #2b1a1a;
+  --color-surface: 245 239 230;
+  --color-card: 255 250 242;
+  --color-accent: 128 0 32;
+  --color-ink: 43 26 26;
+  --color-line: 217 203 180;
 }
 
 .dark {
-  --color-surface: #3b0a18;
-  --color-primary: #3b0a18;
-  --color-accent: #e8dcc8;
-  --color-ink: #f5efe6;
+  --color-surface: 59 10 24;
+  --color-card: 76 18 34;
+  --color-accent: 232 220 200;
+  --color-ink: 245 239 230;
+  --color-line: 112 46 62;
 }
 
 body {
   margin: 0;
-  background-color: var(--color-surface);
-  color: var(--color-ink);
+  background-color: rgb(var(--color-surface));
+  color: rgb(var(--color-ink));
 }

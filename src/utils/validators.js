@@ -11,10 +11,16 @@ export function validateActivity({ title, notes, duration, cost }) {
   const titleMessage = validateTitle(title);
   if (titleMessage) errors.title = titleMessage;
 
-  if (notes.length > 500) errors.notes = "Notes must be 500 characters or fewer";
+  if (notes.length > 500)
+    errors.notes = "Notes must be 500 characters or fewer";
 
   const minutes = Number(duration);
-  if (duration === "" || !Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
+  if (
+    duration === "" ||
+    !Number.isInteger(minutes) ||
+    minutes < 1 ||
+    minutes > 1440
+  ) {
     errors.duration = "Duration must be a whole number from 1 to 1440 minutes";
   }
 

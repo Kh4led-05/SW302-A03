@@ -41,15 +41,20 @@ export default function ItineraryBoard() {
 
   if (visibleDays.length === 0) {
     return (
-      <p className="m-6 rounded border border-dashed border-accent p-8 text-center">
-        No days yet. Add your first day to start planning your Dahab trip.
-      </p>
+      <div className="mx-auto my-12 max-w-md rounded-2xl border border-dashed border-line bg-card p-10 text-center">
+        <h2 className="font-display text-2xl font-semibold text-accent">
+          Your Dahab plan starts here
+        </h2>
+        <p className="mt-2 text-ink/75">
+          Add a day to begin planning dives, hikes and meals.
+        </p>
+      </div>
     );
   }
 
   return (
     <>
-      <div className="flex items-start gap-4 overflow-x-auto p-6">
+      <div className="mx-auto flex max-w-7xl snap-x items-start gap-5 overflow-x-auto px-6 pb-10 pt-2">
         {visibleDays.map((day) => (
           <DayColumn
             key={day.id}

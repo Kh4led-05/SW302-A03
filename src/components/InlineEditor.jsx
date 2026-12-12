@@ -56,13 +56,13 @@ export default function InlineEditor({
 
   if (!editing) {
     return (
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-2">
         <Tag className={textClassName}>{value}</Tag>
         <button
           type="button"
           onClick={startEditing}
           aria-label={`Rename ${value}`}
-          className={`${buttonClass} border border-accent text-accent`}
+          className={`${buttonClass} mt-1 text-ink/75 underline underline-offset-2 hover:text-accent`}
         >
           Rename
         </button>
@@ -80,10 +80,14 @@ export default function InlineEditor({
         aria-label={label}
         aria-invalid={error ? "true" : "false"}
         aria-describedby={error ? errorId : undefined}
-        className="w-full rounded border border-accent bg-surface px-2 py-1 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="w-full rounded border border-accent bg-card px-2 py-1 text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
       />
       {error && (
-        <p id={errorId} role="alert" className="text-sm font-medium text-accent">
+        <p
+          id={errorId}
+          role="alert"
+          className="text-sm font-medium text-accent"
+        >
           {error}
         </p>
       )}
