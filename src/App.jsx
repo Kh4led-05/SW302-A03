@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { v4 as uuid } from "uuid";
 import { useTrip } from "./context/TripProvider.jsx";
 import { ACTIONS } from "./context/tripReducer.js";
 import { loadPreferences, savePreferences } from "./services/storage.js";
 import {
   buildQueryString,
+  createSeedDays,
   filterActivities,
   getTotals,
   readFilters,
@@ -12,6 +13,11 @@ import {
 import Header from "./components/Header.jsx";
 import Toolbar from "./components/Toolbar.jsx";
 import ItineraryBoard from "./components/ItineraryBoard.jsx";
+import ConfirmDialog from "./components/ConfirmDialog.jsx";
+
+const ConflictModal = lazy(() => import("./components/ConflictModal.jsx"));
+
+const KEPT_PARAMS = ["mock", "latency"];
 
 function LoadingSkeleton() {
   return (
@@ -30,12 +36,40 @@ function LoadingSkeleton() {
   );
 }
 
+function ModalFallback({ message }) {
+  return (
+    <div
+      role="status"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+    >
+      <p className="rounded-xl bg-card px-4 py-3 text-sm font-medium text-ink shadow-lg">
+        {message}
+      </p>
+    </div>
+  );
+}
+
 export default function App() {
-  const { state, dispatch, hydrated } = useTrip();
+  const {
+    state,
+    dispatch,
+    hydrated,
+    canUndo,
+    canRedo,
+    undo,
+    redo,
+    sync,
+    conflict,
+    conflictOpen,
+    resolveConflict,
+    closeConflict,
+    reopenConflict,
+  } = useTrip();
   const [preferences, setPreferences] = useState(loadPreferences);
   const [filters, setFilters] = useState(() =>
     readFilters(window.location.search),
   );
+  const [seedOpen, setSeedOpen] = useState(false);
   const lastTags = useRef(filters.tags.join(","));
   const { theme, currency } = preferences;
   const filtersActive = filters.query.trim() !== "" || filters.tags.length > 0;
@@ -50,7 +84,12 @@ export default function App() {
   }, [preferences]);
 
   useEffect(() => {
-    const query = buildQueryString(filters);
+    const params = new URLSearchParams(buildQueryString(filters));
+    const current = new URLSearchParams(window.location.search);
+    KEPT_PARAMS.forEach((key) => {
+      if (current.has(key)) params.set(key, current.get(key));
+    });
+    const query = params.toString();
     const url = `${window.location.pathname}${query ? `?${query}` : ""}`;
     const tagsKey = filters.tags.join(",");
     const method = tagsKey === lastTags.current ? "replaceState" : "pushState";
@@ -122,6 +161,14 @@ export default function App() {
     setFilters({ query: "", tags: [] });
   };
 
+  const confirmSeed = () => {
+    dispatch({
+      type: ACTIONS.SEED,
+      payload: { budget: 250000, days: createSeedDays() },
+    });
+    setSeedOpen(false);
+  };
+
   if (!hydrated) {
     return <LoadingSkeleton />;
   }
@@ -134,7 +181,13 @@ export default function App() {
         activityCount={trip.activityCount}
         spent={trip.spent}
         currency={currency}
+        canUndo={canUndo}
+        canRedo={canRedo}
+        sync={sync}
+        onUndo={undo}
+        onRedo={redo}
         onAddDay={addDay}
+        onReviewConflict={reopenConflict}
       />
       <Toolbar
         spent={trip.spent}
@@ -161,9 +214,37 @@ export default function App() {
           onClearFilters={clearFilters}
         />
       </main>
-      <footer className="border-t border-line px-6 py-4 text-center text-sm text-ink/70">
-        SW302 Assignment 3, Smart Trip and Itinerary Planner
+      <footer className="flex flex-wrap items-center justify-center gap-4 border-t border-line px-6 py-4 text-sm text-ink/70">
+        <span>SW302 Assignment 3, Smart Trip and Itinerary Planner</span>
+        <button
+          type="button"
+          onClick={() => setSeedOpen(true)}
+          className="rounded px-1 underline underline-offset-2 hover:text-accent focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        >
+          Load 520 sample activities
+        </button>
       </footer>
+      {seedOpen && (
+        <ConfirmDialog
+          title="Load sample data?"
+          message="This replaces your current days and activities with 520 sample activities across 6 days, and clears undo history."
+          confirmLabel="Load sample data"
+          onConfirm={confirmSeed}
+          onCancel={() => setSeedOpen(false)}
+        />
+      )}
+      {conflict && conflictOpen && (
+        <Suspense
+          fallback={<ModalFallback message="Loading conflict details..." />}
+        >
+          <ConflictModal
+            conflict={conflict}
+            currency={currency}
+            onResolve={resolveConflict}
+            onClose={closeConflict}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

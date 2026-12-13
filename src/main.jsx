@@ -6,13 +6,26 @@ import "./index.css";
 import App from "./App.jsx";
 import { TripProvider } from "./context/TripProvider.jsx";
 import ErrorBoundary from "./components/ErrorBoundary.jsx";
+import Toast from "./components/Toast.jsx";
 
-createRoot(document.getElementById("root")).render(
-  <StrictMode>
-    <ErrorBoundary>
-      <TripProvider>
-        <App />
-      </TripProvider>
-    </ErrorBoundary>
-  </StrictMode>,
-);
+async function enableMocking() {
+  const { worker } = await import("./mocks/browser.js");
+  await worker.start({ onUnhandledRequest: "bypass" });
+}
+
+function render() {
+  createRoot(document.getElementById("root")).render(
+    <StrictMode>
+      <ErrorBoundary>
+        <TripProvider>
+          <App />
+          <Toast />
+        </TripProvider>
+      </ErrorBoundary>
+    </StrictMode>,
+  );
+}
+
+enableMocking()
+  .catch((error) => console.error("Mock server failed to start:", error))
+  .finally(render);

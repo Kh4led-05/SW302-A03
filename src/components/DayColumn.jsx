@@ -1,8 +1,12 @@
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import InlineEditor from "./InlineEditor.jsx";
 import ActivityCard from "./ActivityCard.jsx";
 import {
   OVERPACKED_MINUTES,
+  OVERSCAN,
+  ROW_HEIGHT,
+  VIEWPORT_HEIGHT,
+  VIRTUAL_THRESHOLD,
   filterActivities,
   formatCost,
   formatDuration,
@@ -13,12 +17,23 @@ export default function DayColumn({
   day,
   currency,
   filters,
+  isFirst,
+  isLast,
+  draggedId,
+  dropTarget,
   onRename,
   onArchive,
   onAddActivity,
   onOpenActivity,
   onDeleteActivity,
+  onMoveActivity,
+  onDragStart,
+  onDragEnd,
+  onDropTargetChange,
+  onDrop,
 }) {
+  const [scrollTop, setScrollTop] = useState(0);
+  const dragRef = useRef({});
   const count = day.activities.length;
   const totals = useMemo(() => getTotals(day.activities), [day.activities]);
   const shownActivities = useMemo(
@@ -32,11 +47,87 @@ export default function DayColumn({
     shownCount === count
       ? `${count} ${noun}`
       : `${shownCount} of ${count} ${noun}`;
+  const isDropActive = dropTarget?.dayId === day.id;
+  const isVirtual = shownCount > VIRTUAL_THRESHOLD;
+  const start = isVirtual
+    ? Math.max(0, Math.floor(scrollTop / ROW_HEIGHT) - OVERSCAN)
+    : 0;
+  const end = isVirtual
+    ? Math.min(
+        shownCount,
+        Math.ceil((scrollTop + VIEWPORT_HEIGHT) / ROW_HEIGHT) + OVERSCAN,
+      )
+    : shownCount;
+  const windowed = shownActivities.slice(start, end);
+
+  useEffect(() => {
+    dragRef.current = { dayId: day.id, draggedId, shownActivities };
+  });
+
+  useEffect(() => {
+    if (!isVirtual) setScrollTop(0);
+  }, [isVirtual]);
+
+  const handleScroll = (event) => {
+    setScrollTop(event.currentTarget.scrollTop);
+  };
+
+  const handleColumnDragOver = (event) => {
+    if (!draggedId) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    onDropTargetChange({ dayId: day.id, beforeId: null });
+  };
+
+  const handleCardDragOver = useCallback(
+    (event, activity) => {
+      const {
+        dayId,
+        draggedId: dragging,
+        shownActivities: shown,
+      } = dragRef.current;
+      if (!dragging) return;
+      event.preventDefault();
+      event.stopPropagation();
+      event.dataTransfer.dropEffect = "move";
+      if (activity.id === dragging) {
+        onDropTargetChange(null);
+        return;
+      }
+      const rect = event.currentTarget.getBoundingClientRect();
+      const isLowerHalf = event.clientY > rect.top + rect.height / 2;
+      let beforeId = activity.id;
+      if (isLowerHalf) {
+        const index = shown.findIndex((item) => item.id === activity.id);
+        const next = shown
+          .slice(index + 1)
+          .find((item) => item.id !== dragging);
+        beforeId = next ? next.id : null;
+      }
+      onDropTargetChange({ dayId, beforeId });
+    },
+    [onDropTargetChange],
+  );
+
+  const handleDragLeave = (event) => {
+    if (event.currentTarget.contains(event.relatedTarget)) return;
+    onDropTargetChange(null);
+  };
+
+  const handleDrop = (event) => {
+    event.preventDefault();
+    onDrop();
+  };
 
   return (
     <section
       aria-label={day.title}
-      className="flex w-80 shrink-0 snap-start flex-col rounded-2xl border border-line bg-card p-5 shadow-sm"
+      onDragOver={handleColumnDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className={`flex w-80 shrink-0 snap-start flex-col rounded-2xl border bg-card p-5 shadow-sm ${
+        isDropActive ? "border-accent ring-2 ring-accent" : "border-line"
+      }`}
     >
       <InlineEditor
         value={day.title}
@@ -99,17 +190,57 @@ export default function DayColumn({
         </p>
       )}
       {shownCount > 0 && (
-        <ol className="mt-5 space-y-3 border-l-2 border-line pl-5">
-          {shownActivities.map((activity) => (
-            <ActivityCard
-              key={activity.id}
-              activity={activity}
-              currency={currency}
-              onOpen={onOpenActivity}
-              onDelete={onDeleteActivity}
-            />
-          ))}
-        </ol>
+        <div
+          onScroll={isVirtual ? handleScroll : undefined}
+          style={isVirtual ? { maxHeight: VIEWPORT_HEIGHT } : undefined}
+          className={
+            isVirtual ? "-ml-3 mt-2 overflow-y-auto pl-3 pt-3" : "mt-5"
+          }
+        >
+          <ol
+            className={`border-l-2 border-line pl-5 ${
+              isVirtual ? "" : "space-y-3"
+            }`}
+          >
+            {isVirtual && (
+              <li aria-hidden="true" style={{ height: start * ROW_HEIGHT }} />
+            )}
+            {windowed.map((activity, offset) => {
+              const index = start + offset;
+              return (
+                <ActivityCard
+                  key={activity.id}
+                  activity={activity}
+                  currency={currency}
+                  rowHeight={isVirtual ? ROW_HEIGHT : undefined}
+                  isDragging={draggedId === activity.id}
+                  showDropLine={
+                    isDropActive && dropTarget.beforeId === activity.id
+                  }
+                  canMoveUp={index > 0}
+                  canMoveDown={index < shownCount - 1}
+                  canMovePrev={!isFirst}
+                  canMoveNext={!isLast}
+                  onOpen={onOpenActivity}
+                  onDelete={onDeleteActivity}
+                  onMove={onMoveActivity}
+                  onDragStart={onDragStart}
+                  onDragEnd={onDragEnd}
+                  onDragOverCard={handleCardDragOver}
+                />
+              );
+            })}
+            {isVirtual && (
+              <li
+                aria-hidden="true"
+                style={{ height: (shownCount - end) * ROW_HEIGHT }}
+              />
+            )}
+            {isDropActive && dropTarget.beforeId === null && (
+              <li aria-hidden="true" className="h-0.5 rounded bg-accent" />
+            )}
+          </ol>
+        </div>
       )}
 
       <button

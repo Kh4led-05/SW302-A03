@@ -1,3 +1,5 @@
+import { v4 as uuid } from "uuid";
+
 export const CATEGORIES = [
   "Diving",
   "Safari",
@@ -12,7 +14,112 @@ export const CURRENCIES = ["L.E.", "USD", "EUR"];
 
 export const OVERPACKED_MINUTES = 720;
 
+export const VIRTUAL_THRESHOLD = 30;
+export const ROW_HEIGHT = 180;
+export const ROW_GAP = 12;
+export const VIEWPORT_HEIGHT = 640;
+export const OVERSCAN = 4;
+
 const LE_PER_UNIT = { "L.E.": 1, USD: 48, EUR: 55 };
+
+const SEED_TITLES = {
+  Diving: [
+    "Blue Hole dive",
+    "Canyon dive",
+    "Eel Garden dive",
+    "Lighthouse reef dive",
+    "Bells to Blue Hole dive",
+    "Three Pools snorkel",
+  ],
+  Safari: [
+    "Sunset quad safari",
+    "Bedouin jeep safari",
+    "Colored Canyon trip",
+    "Wadi Gnai camel ride",
+    "Stargazing desert night",
+    "Nuweiba desert drive",
+  ],
+  Hiking: [
+    "Mount Sinai sunrise hike",
+    "Ras Abu Gallum trek",
+    "Gabr El Bint climb",
+    "Wadi Gnai walk",
+    "Jebel Mousa descent",
+    "Coastal cliff walk",
+  ],
+  Fishing: [
+    "Dawn line fishing",
+    "Red Sea boat fishing",
+    "Night squid fishing",
+    "Shore fishing at Assala",
+    "Spearfishing lesson",
+    "Fishing with Bedouin guides",
+  ],
+  Food: [
+    "Seafood dinner at the Lighthouse",
+    "Falafel breakfast",
+    "Bedouin tea stop",
+    "Grilled fish lunch",
+    "Koshary dinner",
+    "Dessert and shisha break",
+  ],
+  Transit: [
+    "Taxi to Blue Hole",
+    "Pickup from Sharm airport",
+    "Bus to Saint Catherine",
+    "Return transfer to hotel",
+    "Boat transfer to Ras Abu Gallum",
+    "Walk along the promenade",
+  ],
+  Hotel: [
+    "Hotel check-in",
+    "Hotel check-out",
+    "Rooftop rest",
+    "Pool and spa break",
+    "Laundry and packing",
+    "Hotel breakfast",
+  ],
+};
+
+const SEED_DURATIONS = [30, 45, 60, 90, 120, 180];
+const SEED_COSTS = [0, 60, 150, 300, 450, 800, 1200];
+
+export function createSeedDays(total = 520, dayCount = 6) {
+  const now = new Date().toISOString();
+  const days = Array.from({ length: dayCount }, (_, index) => ({
+    id: uuid(),
+    title: `Day ${index + 1}`,
+    archived: false,
+    version: 1,
+    lastModifiedAt: now,
+    activities: [],
+  }));
+
+  for (let i = 0; i < total; i += 1) {
+    const category = CATEGORIES[i % CATEGORIES.length];
+    const options = SEED_TITLES[category];
+    const step = Math.floor(i / CATEGORIES.length);
+    const base = options[step % options.length];
+    const round = Math.floor(step / options.length) + 1;
+    const day = days[i % dayCount];
+    const second = CATEGORIES[(i + 3) % CATEGORIES.length];
+    const tags =
+      i % 5 === 0 && second !== category ? [category, second] : [category];
+    day.activities.push({
+      id: uuid(),
+      dayId: day.id,
+      title: round > 1 ? `${base} ${round}` : base,
+      notes: i % 3 === 0 ? "Bring water, a hat and sunscreen" : "",
+      duration: SEED_DURATIONS[(i * 7) % SEED_DURATIONS.length],
+      cost: SEED_COSTS[(i * 5) % SEED_COSTS.length],
+      tags,
+      version: 1,
+      lastModifiedAt: now,
+    });
+  }
+
+  return days;
+}
 
 export function formatDuration(minutes) {
   const hours = Math.floor(minutes / 60);

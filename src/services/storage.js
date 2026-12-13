@@ -1,6 +1,7 @@
 import { CURRENCIES } from "../utils/helpers.js";
 
 const STORAGE_KEY = "dahab-trip-v1";
+const QUEUE_KEY = "dahab-queue-v1";
 const PREFERENCES_KEY = "dahab-preferences-v1";
 const defaultPreferences = { theme: "light", currency: "L.E." };
 
@@ -28,6 +29,27 @@ export function saveTrip(trip) {
 export function clearTrip() {
   try {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(QUEUE_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function loadQueue() {
+  try {
+    const raw = localStorage.getItem(QUEUE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveQueue(queue) {
+  try {
+    localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
     return true;
   } catch {
     return false;

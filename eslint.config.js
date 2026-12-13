@@ -6,7 +6,7 @@ import jsxA11y from "eslint-plugin-jsx-a11y";
 import prettier from "eslint-config-prettier";
 
 export default [
-  { ignores: ["dist"] },
+  { ignores: ["dist", "public"] },
   js.configs.recommended,
   {
     files: ["**/*.{js,jsx}"],
